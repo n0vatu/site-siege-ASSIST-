@@ -6,19 +6,28 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <h3>Site Siege</h3>
+  <h1>Site Siege</h1>
   <div id="stats">
     <div class="stat-row"><span>Imagini:</span><span id="img-count">0</span></div>
     <div class="stat-row"><span>Linkuri:</span><span id="link-count">0</span></div>
     <div class="stat-row"><span>Butoane:</span><span id="btn-count">0</span></div>
-    <div class="stat-row"><span>HP Total:</span><span id="total-hp">0</span></div>
+    <div class="stat-row"><span>Div-uri:</span><span id="div-count">0</span></div>
+    <div class="stat-row"><span>HP pagină</span><span id="total-hp">Nescanată</span></div>
+    <div class="health-bar" role="progressbar" aria-label="HP rămas al paginii" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+      <div id="page-hp-fill" class="health-fill"></div>
+    </div>
     <div class="stat-row"><span>Scor:</span><span id="score-val">0</span></div>
-    <div>Record: <span id="best-score-val">0</span></div>
+    <div class="stat-row"><span>Record personal:</span><span id="best-score-val">0</span></div>
+    <div class="stat-row"><span>Credite:</span><span id="credits-val">0</span></div>
   </div>
-  <button id="scan-btn">Scanează Pagina</button>
-  <button id="destroy-btn">Activează Distrugerea</button>
-  <button id="restore-btn">Restaurează Pagina</button>
+  <button id="scan-btn">Scanează pagina</button>
+  <button id="destroy-btn" disabled>Activează distrugerea</button>
+  <button id="restore-btn">Restaurează pagina</button>
 
+  <button id="upgrades-btn">Upgrade-uri</button>
+  <button id="results-btn">Rezultate salvate</button>
+  <button id="devtools-btn">Dev tools</button>
+  <p id="status" role="status" aria-live="polite"></p>
   <script src="popup.js"></script>
 </body>
 </html>

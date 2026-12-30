@@ -2,23 +2,19 @@
   "manifest_version": 3,
   "name": "Site Siege",
   "version": "1.0",
-  "description": "Transformă orice pagină web într-un nivel de joc.",
-  "permissions": [
-    "activeTab",
-    "storage",
-    "scripting"
-  ],
+  "description": "Transformă elementele unei pagini în ținte cu HP.",
+  "permissions": ["activeTab", "storage"],
   "action": {
     "default_popup": "popup.html"
-    
   },
+  "options_page": "results.html",
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content.js"]
+      "js": ["content/state.js", "content/tooltip.js", "content/game.js"]
     }
   ]
 }

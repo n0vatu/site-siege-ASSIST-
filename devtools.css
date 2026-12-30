@@ -1,0 +1,25 @@
+:root { color-scheme: dark; font-family: "Segoe UI", Arial, sans-serif; color: #ece9e2; background: #181817; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; padding: 42px max(24px, calc((100vw - 940px) / 2)); background: #181817; }
+header { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #ece9e2; }
+.eyebrow { margin: 0; color: #a7442e; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+h1 { margin: 8px 0; font: 700 clamp(30px, 5vw, 44px) Georgia, "Times New Roman", serif; }
+.subtitle,.tool p,.note { color: #b7b2a8; line-height: 1.5; }
+.site-context { color: #b7b2a8; font-size: 13px; }
+.site-context strong { color: #ece9e2; }
+.wallet { min-width: 150px; color: #b7b2a8; }
+.wallet strong { display: block; margin-top: 4px; color: #f4f1eb; font: 700 24px Georgia, "Times New Roman", serif; }
+.tool { max-width: 720px; padding: 22px 0; border-top: 1px solid #45423c; border-bottom: 1px solid #45423c; }
+h2 { margin: 7px 0; font: 700 25px Georgia, "Times New Roman", serif; }
+label { display: block; margin: 20px 0 7px; color: #ece9e2; font-size: 13px; }
+.form-row { display: flex; gap: 10px; }
+input { width: 180px; padding: 10px; border: 1px solid #625e55; color: #f4f1eb; background: #22211f; font: inherit; }
+button { padding: 10px 15px; border: 1px solid #a7442e; color: #fff; background: #a7442e; font: 600 13px "Segoe UI", Arial, sans-serif; cursor: pointer; }
+button:hover { background: #823522; border-color: #823522; }
+button:disabled { opacity: .55; cursor: wait; }
+.presets { display: flex; gap: 8px; margin-top: 10px; }
+.presets button { color: #ece9e2; background: transparent; border-color: #625e55; }
+.presets button:hover { border-color: #a7442e; background: #31221e; }
+#status { min-height: 20px; margin: 12px 0 0; color: #d3a68a; font-size: 13px; }
+.note { max-width: 720px; margin-top: 18px; font-size: 12px; }
+@media (max-width: 600px) { header { align-items: start; flex-direction: column; } .form-row { align-items: stretch; flex-direction: column; } input { width: 100%; } }

@@ -1,75 +1,86 @@
+const byId = (id) => document.getElementById(id);
+let currentSite = 'local';
+
+function showStatus(message) {
+  byId('status').textContent = message;
+}
+
 function sendToActiveTab(message, callback) {
   chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
-    if (!tab?.id || !tab.url || (!tab.url.startsWith('http://') && !tab.url.startsWith('https://'))) {
+    if (!tab?.id || !/^https?:/.test(tab.url || '')) {
+      showStatus('Deschide o pagină web obișnuită pentru a juca.');
       return;
     }
-
+    try { currentSite = new URL(tab.url).hostname || 'local'; } catch { currentSite = 'local'; }
     chrome.tabs.sendMessage(tab.id, message, (response) => {
-      if (chrome.runtime.lastError) {
+      if (chrome.runtime.lastError || !response) {
+        showStatus('Nu am putut citi pagina. Reîncarcă pagina și încearcă din nou.');
         return;
       }
-      if (callback) callback(response);
+      callback?.(response);
     });
   });
 }
 
-function updateStateUI(response) {
-  if (!response) return;
-  document.getElementById('score-val').textContent = response.score ?? 0;
-  document.getElementById('best-score-val').textContent = response.bestScore ?? 0;
-  document.getElementById('destroy-btn').textContent = response.destroyMode
-    ? 'Oprește Distrugerea'
-    : 'Activează Distrugerea';
+function updatePageHealth(current, maximum) {
+  const ratio = maximum > 0 ? Math.max(0, Math.min(1, current / maximum)) : 0;
+  const fill = byId('page-hp-fill');
+  const bar = fill.parentElement;
+  byId('total-hp').textContent = `${current} / ${maximum}`;
+  fill.style.width = `${ratio * 100}%`;
+  fill.classList.toggle('warning', ratio <= .6 && ratio > .25);
+  fill.classList.toggle('critical', ratio <= .25);
+  bar.setAttribute('aria-valuemax', String(maximum));
+  bar.setAttribute('aria-valuenow', String(current));
 }
 
-document.getElementById('scan-btn').addEventListener('click', () => {
-  sendToActiveTab({ action: 'scan_page' }, (response) => {
-    if (!response) return;
-    document.getElementById('img-count').textContent = response.images;
-    document.getElementById('link-count').textContent = response.links;
-    document.getElementById('btn-count').textContent = response.buttons;
-    document.getElementById('total-hp').textContent = response.totalHP;
+function updatePageState(response) {
+  byId('score-val').textContent = response.score ?? 0;
+  byId('best-score-val').textContent = response.bestScore ?? 0;
+  byId('img-count').textContent = response.images ?? 0;
+  byId('link-count').textContent = response.links ?? 0;
+  byId('btn-count').textContent = response.buttons ?? 0;
+  byId('div-count').textContent = response.divs ?? 0;
+  updatePageHealth(response.totalHP ?? 0, response.totalMaxHP ?? 0);
+  byId('destroy-btn').disabled = !response.scanned;
+  byId('destroy-btn').textContent = response.destroyMode ? 'Oprește distrugerea' : 'Activează distrugerea';
+  if (!response.scanned) showStatus('Scanează pagina pentru a începe.');
+  else showStatus('');
+}
+
+byId('scan-btn').addEventListener('click', () => sendToActiveTab({ action: 'scan_page' }, updatePageState));
+byId('destroy-btn').addEventListener('click', () => sendToActiveTab({ action: 'toggle_destroy' }, updatePageState));
+byId('restore-btn').addEventListener('click', () => sendToActiveTab({ action: 'restore_page' }, (response) => {
+  updatePageState(response);
+  showStatus(response.savedResult ? `Rundă salvată. +${response.creditsEarned} credite.` : 'Pagina a fost restaurată.');
+}));
+function openSitePage(path) {
+  chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+    if (tab?.url) {
+      try { currentSite = new URL(tab.url).hostname || 'local'; } catch { currentSite = 'local'; }
+    }
+    chrome.tabs.create({ url: `${chrome.runtime.getURL(path)}?site=${encodeURIComponent(currentSite)}` });
   });
-});
+}
+byId('upgrades-btn').addEventListener('click', () => openSitePage('upgrades.html'));
+byId('results-btn').addEventListener('click', () => openSitePage('results.html'));
+byId('devtools-btn').addEventListener('click', () => openSitePage('devtools.html'));
 
-document.getElementById('destroy-btn').addEventListener('click', () => {
-  sendToActiveTab({ action: 'toggle_destroy' }, updateStateUI);
-});
-
-document.getElementById('restore-btn').addEventListener('click', () => {
-  sendToActiveTab({ action: 'restore_page' }, updateStateUI);
-});
-sendToActiveTab({ action: 'get_state' }, updateStateUI);
+function updateCredits() {
+  const key = `site_siege_credits_${currentSite}`;
+  chrome.storage.local.get({ [key]: 0 }, (data) => {
+    byId('credits-val').textContent = Number(data[key]) || 0;
+  });
+}
 chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
-  if (!tab?.url) return;
-
-  let hostname = 'local';
-  try {
-    hostname = new URL(tab.url).hostname || 'local';
-  } catch (e) {
-    hostname = 'local';
+  if (tab?.url) {
+    try { currentSite = new URL(tab.url).hostname || 'local'; } catch { currentSite = 'local'; }
+    updateCredits();
   }
-
-  const currentKey = `site_siege_current_${hostname}`;
-  const bestKey = `site_siege_best_${hostname}`;
-
-  chrome.storage.local.get([currentKey, bestKey], (data) => {
-    if (typeof data[currentKey] === 'number') {
-      document.getElementById('score-val').textContent = data[currentKey];
-    }
-    if (typeof data[bestKey] === 'number') {
-      document.getElementById('best-score-val').textContent = data[bestKey];
-    }
-  });
-
-  chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== 'local') return;
-
-    if (changes[currentKey]) {
-      document.getElementById('score-val').textContent = changes[currentKey].newValue ?? 0;
-    }
-    if (changes[bestKey]) {
-      document.getElementById('best-score-val').textContent = changes[bestKey].newValue ?? 0;
-    }
-  });
 });
+chrome.storage.onChanged.addListener((changes, area) => {
+  const key = `site_siege_credits_${currentSite}`;
+  if (area === 'local' && changes[key]) byId('credits-val').textContent = changes[key].newValue ?? 0;
+});
+
+sendToActiveTab({ action: 'get_state' }, updatePageState);
